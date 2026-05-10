@@ -1,0 +1,31 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/JumpScareGhost.gd" id="1_ghost"]
+
+[sub_resource type="CapsuleMesh" id="ghost_mesh"]
+radius = 0.38
+height = 1.85
+
+[sub_resource type="StandardMaterial3D" id="ghost_mat"]
+transparency = 1
+blend_mode = 1
+albedo_color = Color(0.72, 0.88, 1.0, 0.72)
+emission_enabled = true
+emission = Color(0.3, 0.6, 1.0, 1.0)
+emission_energy_multiplier = 5.0
+cull_mode = 2
+
+[node name="JumpScareGhost" type="Node3D"]
+visible = false
+script = ExtResource("1_ghost")
+
+[node name="GhostMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.93, 0)
+mesh = SubResource("ghost_mesh")
+surface_material_override/0 = SubResource("ghost_mat")
+
+[node name="GhostLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.2, 0)
+light_color = Color(0.4, 0.7, 1.0, 1.0)
+light_energy = 2.5
+omni_range = 5.0

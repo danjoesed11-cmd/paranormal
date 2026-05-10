@@ -1,0 +1,1697 @@
+[gd_scene load_steps=90 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/WorldManager.gd" id="1_wm"]
+[ext_resource type="Script" path="res://scripts/systems/ScareManager.gd" id="2_scare"]
+[ext_resource type="Script" path="res://scripts/systems/AmbientAudio.gd" id="3_audio"]
+[ext_resource type="Script" path="res://scripts/systems/JumpScareTrigger.gd" id="4_trigger"]
+[ext_resource type="Script" path="res://scripts/systems/RoomTaskManager.gd" id="5_tasks"]
+[ext_resource type="PackedScene" path="res://scenes/entities/Player.tscn" id="6_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="8_pause"]
+[ext_resource type="PackedScene" path="res://scenes/entities/Door.tscn" id="9_door"]
+[ext_resource type="PackedScene" path="res://scenes/entities/JumpScareGhost.tscn" id="10_ghost"]
+[ext_resource type="PackedScene" path="res://scenes/entities/NoteInteractable.tscn" id="11_note"]
+[ext_resource type="PackedScene" path="res://scenes/entities/KeyItem.tscn" id="12_key"]
+[ext_resource type="PackedScene" path="res://scenes/entities/PillsPickup.tscn" id="13_pills"]
+[ext_resource type="PackedScene" path="res://scenes/entities/SaltPickup.tscn" id="14_salt"]
+[ext_resource type="Script" path="res://scripts/systems/EndingTrigger.gd" id="15_ending"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.01, 0.0, 0.02, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0.22, 0.18, 0.30, 1)
+ambient_light_energy = 0.35
+fog_enabled = true
+fog_light_color = Color(0.04, 0.03, 0.07, 1)
+fog_density = 0.032
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.028
+volumetric_fog_albedo = Color(0.05, 0.04, 0.09, 1)
+volumetric_fog_length = 24.0
+volumetric_fog_detail_spread = 2.0
+glow_enabled = true
+glow_intensity = 0.65
+glow_bloom = 0.12
+glow_hdr_threshold = 0.7
+ssao_enabled = true
+ssao_radius = 1.8
+ssao_intensity = 2.4
+ssil_enabled = true
+ssil_radius = 5.0
+ssil_intensity = 1.2
+sdfgi_enabled = false
+adjustment_enabled = true
+adjustment_brightness = 0.96
+adjustment_contrast = 1.18
+adjustment_saturation = 0.62
+
+[sub_resource type="StandardMaterial3D" id="mat_floor"]
+albedo_color = Color(0.12, 0.09, 0.08, 1)
+roughness = 0.96
+metallic = 0.02
+metallic_specular = 0.3
+
+[sub_resource type="StandardMaterial3D" id="mat_wall"]
+albedo_color = Color(0.18, 0.16, 0.20, 1)
+roughness = 0.92
+normal_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="mat_ceiling"]
+albedo_color = Color(0.07, 0.06, 0.09, 1)
+roughness = 0.98
+
+[sub_resource type="StandardMaterial3D" id="mat_prop"]
+albedo_color = Color(0.20, 0.14, 0.09, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="mat_blood"]
+albedo_color = Color(0.32, 0.04, 0.04, 1)
+roughness = 0.85
+metallic = 0.05
+
+[sub_resource type="BoxMesh" id="blood_smear"]
+size = Vector3(1.2, 1.8, 0.02)
+
+[sub_resource type="BoxMesh" id="blood_pool"]
+size = Vector3(1.6, 0.01, 1.0)
+
+[sub_resource type="BoxMesh" id="candle_mesh"]
+size = Vector3(0.08, 0.22, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="mat_candle"]
+albedo_color = Color(0.88, 0.82, 0.68, 1)
+emission_enabled = true
+emission = Color(1.0, 0.7, 0.2, 1)
+emission_energy_multiplier = 0.4
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="debris_a"]
+size = Vector3(0.4, 0.12, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="mat_debris"]
+albedo_color = Color(0.15, 0.12, 0.10, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="mat_corr_wall"]
+albedo_color = Color(0.13, 0.11, 0.15, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="mat_r2_wall"]
+albedo_color = Color(0.11, 0.09, 0.13, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="mat_r3_wall"]
+albedo_color = Color(0.08, 0.06, 0.08, 1)
+roughness = 0.96
+
+[sub_resource type="BoxMesh" id="floor20"]
+size = Vector3(20, 0.2, 20)
+
+[sub_resource type="BoxShape3D" id="floorshape20"]
+size = Vector3(20, 0.2, 20)
+
+[sub_resource type="BoxMesh" id="wall_s20"]
+size = Vector3(20, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="wall_s20_shape"]
+size = Vector3(20, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="wall_ew20"]
+size = Vector3(0.2, 4, 20)
+
+[sub_resource type="BoxShape3D" id="wall_ew20_shape"]
+size = Vector3(0.2, 4, 20)
+
+[sub_resource type="BoxMesh" id="wall_n_side"]
+size = Vector3(9, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="wall_n_side_shape"]
+size = Vector3(9, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="wall_top2x1"]
+size = Vector3(2, 1, 0.2)
+
+[sub_resource type="BoxShape3D" id="wall_top2x1_shape"]
+size = Vector3(2, 1, 0.2)
+
+[sub_resource type="BoxMesh" id="corr_floor"]
+size = Vector3(4, 0.2, 10)
+
+[sub_resource type="BoxShape3D" id="corr_floor_shape"]
+size = Vector3(4, 0.2, 10)
+
+[sub_resource type="BoxMesh" id="corr_wall"]
+size = Vector3(0.2, 4, 10)
+
+[sub_resource type="BoxShape3D" id="corr_wall_shape"]
+size = Vector3(0.2, 4, 10)
+
+[sub_resource type="BoxMesh" id="floor16"]
+size = Vector3(16, 0.2, 16)
+
+[sub_resource type="BoxShape3D" id="floor16_shape"]
+size = Vector3(16, 0.2, 16)
+
+[sub_resource type="BoxMesh" id="r2_ns_wall"]
+size = Vector3(16, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="r2_ns_wall_shape"]
+size = Vector3(16, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="r2_ew_wall"]
+size = Vector3(0.2, 4, 16)
+
+[sub_resource type="BoxShape3D" id="r2_ew_wall_shape"]
+size = Vector3(0.2, 4, 16)
+
+[sub_resource type="BoxMesh" id="r2_s_side"]
+size = Vector3(7, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="r2_s_side_shape"]
+size = Vector3(7, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="floor10"]
+size = Vector3(10, 0.2, 10)
+
+[sub_resource type="BoxShape3D" id="floor10_shape"]
+size = Vector3(10, 0.2, 10)
+
+[sub_resource type="BoxMesh" id="r3_ns_wall"]
+size = Vector3(10, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="r3_ns_wall_shape"]
+size = Vector3(10, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="r3_ew_wall"]
+size = Vector3(0.2, 4, 10)
+
+[sub_resource type="BoxShape3D" id="r3_ew_wall_shape"]
+size = Vector3(0.2, 4, 10)
+
+[sub_resource type="BoxMesh" id="r3_s_fill"]
+size = Vector3(3, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="r3_s_fill_shape"]
+size = Vector3(3, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="crate_lg"]
+size = Vector3(1.4, 1.2, 1.0)
+
+[sub_resource type="BoxShape3D" id="crate_lg_shape"]
+size = Vector3(1.4, 1.2, 1.0)
+
+[sub_resource type="BoxMesh" id="crate_sm"]
+size = Vector3(0.75, 0.75, 0.75)
+
+[sub_resource type="BoxShape3D" id="crate_sm_shape"]
+size = Vector3(0.75, 0.75, 0.75)
+
+[sub_resource type="BoxMesh" id="table_mesh"]
+size = Vector3(2.4, 0.08, 0.9)
+
+[sub_resource type="BoxShape3D" id="table_shape"]
+size = Vector3(2.4, 0.08, 0.9)
+
+[sub_resource type="SphereShape3D" id="trig_sphere"]
+radius = 2.2
+
+[sub_resource type="StandardMaterial3D" id="mat_r4_wall"]
+albedo_color = Color(0.10, 0.12, 0.10, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="mat_r5_wall"]
+albedo_color = Color(0.10, 0.04, 0.04, 1)
+roughness = 0.97
+
+[sub_resource type="BoxMesh" id="floor12"]
+size = Vector3(12, 0.2, 12)
+
+[sub_resource type="BoxShape3D" id="floor12_shape"]
+size = Vector3(12, 0.2, 12)
+
+[sub_resource type="BoxMesh" id="r5_ns_wall"]
+size = Vector3(12, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="r5_ns_wall_shape"]
+size = Vector3(12, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="r5_ew_wall"]
+size = Vector3(0.2, 4, 12)
+
+[sub_resource type="BoxShape3D" id="r5_ew_wall_shape"]
+size = Vector3(0.2, 4, 12)
+
+[sub_resource type="BoxMesh" id="r5_s_fill"]
+size = Vector3(4, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="r5_s_fill_shape"]
+size = Vector3(4, 4, 0.2)
+
+[sub_resource type="BoxMesh" id="shelf_mesh"]
+size = Vector3(2.2, 1.6, 0.4)
+
+[sub_resource type="BoxShape3D" id="shelf_shape"]
+size = Vector3(2.2, 1.6, 0.4)
+
+[sub_resource type="BoxMesh" id="altar_mesh"]
+size = Vector3(1.4, 0.9, 1.0)
+
+[sub_resource type="BoxShape3D" id="altar_shape"]
+size = Vector3(1.4, 0.9, 1.0)
+
+[sub_resource type="StandardMaterial3D" id="mat_shelf"]
+albedo_color = Color(0.16, 0.11, 0.08, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="mat_altar"]
+albedo_color = Color(0.14, 0.10, 0.13, 1)
+roughness = 0.92
+
+[sub_resource type="BoxShape3D" id="ending_box"]
+size = Vector3(12, 4, 1)
+
+[node name="World" type="Node3D"]
+
+[node name="WorldManager" type="Node" parent="."]
+script = ExtResource("1_wm")
+
+[node name="ScareManager" type="Node" parent="."]
+script = ExtResource("2_scare")
+
+[node name="AmbientAudio" type="AudioStreamPlayer" parent="."]
+script = ExtResource("3_audio")
+
+[node name="Room1Tasks" type="Node" parent="."]
+script = ExtResource("5_tasks")
+task_ids = ["read_journal", "find_key"]
+door_group = "door_room1"
+complete_message = "Something clicks. The door is open."
+
+[node name="Room2Tasks" type="Node" parent="."]
+script = ExtResource("5_tasks")
+task_ids = ["read_log", "use_breaker"]
+door_group = "door_room2"
+complete_message = "The lock snaps open. Don't go in."
+
+[node name="Room3Tasks" type="Node" parent="."]
+script = ExtResource("5_tasks")
+task_ids = ["read_room3_note"]
+door_group = "door_room3"
+complete_message = "A seal cracks. Something beyond does not want you here."
+
+[node name="Room4Tasks" type="Node" parent="."]
+script = ExtResource("5_tasks")
+task_ids = ["read_archive", "take_compass"]
+door_group = "door_room4"
+complete_message = "The final lock opens. There is no reason to keep going."
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 8, 0)
+light_color = Color(0.38, 0.32, 0.48, 1)
+light_energy = 0.3
+shadow_enabled = true
+
+[node name="Room1" type="Node3D" parent="."]
+
+[node name="R1Light1" type="OmniLight3D" parent="Room1"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, 0)
+light_color = Color(0.62, 0.55, 0.72, 1)
+light_energy = 2.0
+omni_range = 12.0
+shadow_enabled = true
+
+[node name="R1Light2" type="OmniLight3D" parent="Room1"]
+groups = ["flickerable"]
+position = Vector3(-5, 3.5, 5)
+light_color = Color(0.55, 0.48, 0.66, 1)
+light_energy = 1.3
+omni_range = 8.0
+
+[node name="Floor" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/Floor"]
+position = Vector3(0, -0.1, 0)
+mesh = SubResource("floor20")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Room1/Floor"]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("floorshape20")
+
+[node name="Ceiling" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/Ceiling"]
+position = Vector3(0, 4.1, 0)
+mesh = SubResource("floor20")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Room1/Ceiling"]
+position = Vector3(0, 4.1, 0)
+shape = SubResource("floorshape20")
+
+[node name="WallS" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/WallS"]
+position = Vector3(0, 2, 10)
+mesh = SubResource("wall_s20")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room1/WallS"]
+position = Vector3(0, 2, 10)
+shape = SubResource("wall_s20_shape")
+
+[node name="WallE" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/WallE"]
+position = Vector3(10, 2, 0)
+mesh = SubResource("wall_ew20")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room1/WallE"]
+position = Vector3(10, 2, 0)
+shape = SubResource("wall_ew20_shape")
+
+[node name="WallW" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/WallW"]
+position = Vector3(-10, 2, 0)
+mesh = SubResource("wall_ew20")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room1/WallW"]
+position = Vector3(-10, 2, 0)
+shape = SubResource("wall_ew20_shape")
+
+[node name="WallNL" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/WallNL"]
+position = Vector3(-5.5, 2, -10)
+mesh = SubResource("wall_n_side")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room1/WallNL"]
+position = Vector3(-5.5, 2, -10)
+shape = SubResource("wall_n_side_shape")
+
+[node name="WallNR" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/WallNR"]
+position = Vector3(5.5, 2, -10)
+mesh = SubResource("wall_n_side")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room1/WallNR"]
+position = Vector3(5.5, 2, -10)
+shape = SubResource("wall_n_side_shape")
+
+[node name="WallNTop" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/WallNTop"]
+position = Vector3(0, 3.5, -10)
+mesh = SubResource("wall_top2x1")
+surface_material_override/0 = SubResource("mat_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room1/WallNTop"]
+position = Vector3(0, 3.5, -10)
+shape = SubResource("wall_top2x1_shape")
+
+[node name="Door1" parent="Room1" instance=ExtResource("9_door")]
+position = Vector3(-1, 0, -9.92)
+locked = true
+group_name = "door_room1"
+
+[node name="CrateA" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/CrateA"]
+position = Vector3(-7, 0.6, 6)
+mesh = SubResource("crate_lg")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room1/CrateA"]
+position = Vector3(-7, 0.6, 6)
+shape = SubResource("crate_lg_shape")
+
+[node name="CrateB" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/CrateB"]
+position = Vector3(-7, 1.575, 6)
+mesh = SubResource("crate_sm")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room1/CrateB"]
+position = Vector3(-7, 1.575, 6)
+shape = SubResource("crate_sm_shape")
+
+[node name="CrateC" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/CrateC"]
+position = Vector3(7, 0.6, -5)
+mesh = SubResource("crate_lg")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room1/CrateC"]
+position = Vector3(7, 0.6, -5)
+shape = SubResource("crate_lg_shape")
+
+[node name="CrateD" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/CrateD"]
+position = Vector3(8.5, 0.6, -4)
+mesh = SubResource("crate_lg")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room1/CrateD"]
+position = Vector3(8.5, 0.6, -4)
+shape = SubResource("crate_lg_shape")
+
+[node name="Table" type="StaticBody3D" parent="Room1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room1/Table"]
+position = Vector3(3, 0.9, 6)
+mesh = SubResource("table_mesh")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room1/Table"]
+position = Vector3(3, 0.9, 6)
+shape = SubResource("table_shape")
+
+[node name="Journal" parent="Room1" instance=ExtResource("11_note")]
+position = Vector3(3, 0.97, 6)
+task_id = "read_journal"
+note_id = "room1_journal"
+label_text = "[E] Read journal"
+
+[node name="Key" parent="Room1" instance=ExtResource("12_key")]
+position = Vector3(-6.9, 1.25, 6.4)
+task_id = "find_key"
+label_text = "[E] Take the key"
+
+[node name="R1Candle1" type="MeshInstance3D" parent="Room1"]
+position = Vector3(3.0, 0.94, 6.4)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R1CandleLight1" type="OmniLight3D" parent="Room1"]
+position = Vector3(3.0, 1.2, 6.4)
+light_color = Color(1.0, 0.62, 0.15, 1)
+light_energy = 0.9
+omni_range = 3.5
+shadow_enabled = true
+
+[node name="R1Candle2" type="MeshInstance3D" parent="Room1"]
+position = Vector3(-6.8, 1.28, 6.0)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R1CandleLight2" type="OmniLight3D" parent="Room1"]
+position = Vector3(-6.8, 1.5, 6.0)
+light_color = Color(1.0, 0.58, 0.12, 1)
+light_energy = 0.8
+omni_range = 3.0
+
+[node name="R1BloodWall" type="MeshInstance3D" parent="Room1"]
+position = Vector3(9.88, 1.5, 3.0)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R1BloodPool" type="MeshInstance3D" parent="Room1"]
+position = Vector3(-3.0, 0.005, -5.0)
+mesh = SubResource("blood_pool")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R1Debris1" type="MeshInstance3D" parent="Room1"]
+position = Vector3(5.5, 0.06, -4.0)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="R1Debris2" type="MeshInstance3D" parent="Room1"]
+position = Vector3(-4.0, 0.06, 7.5)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="R1CornerLight" type="OmniLight3D" parent="Room1"]
+position = Vector3(-8.5, 1.0, -7.5)
+light_color = Color(0.4, 0.3, 0.55, 1)
+light_energy = 0.5
+omni_range = 4.5
+
+[node name="Corridor1" type="Node3D" parent="."]
+
+[node name="C1Light" type="OmniLight3D" parent="Corridor1"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, -15)
+light_color = Color(0.45, 0.38, 0.56, 1)
+light_energy = 0.9
+omni_range = 7.0
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="Corridor1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor1/Floor"]
+position = Vector3(0, -0.1, -15)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Corridor1/Floor"]
+position = Vector3(0, -0.1, -15)
+shape = SubResource("corr_floor_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Corridor1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor1/Ceiling"]
+position = Vector3(0, 4.1, -15)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Corridor1/Ceiling"]
+position = Vector3(0, 4.1, -15)
+shape = SubResource("corr_floor_shape")
+
+[node name="WallL" type="StaticBody3D" parent="Corridor1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor1/WallL"]
+position = Vector3(-2, 2, -15)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_corr_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor1/WallL"]
+position = Vector3(-2, 2, -15)
+shape = SubResource("corr_wall_shape")
+
+[node name="WallR" type="StaticBody3D" parent="Corridor1"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor1/WallR"]
+position = Vector3(2, 2, -15)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_corr_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor1/WallR"]
+position = Vector3(2, 2, -15)
+shape = SubResource("corr_wall_shape")
+
+[node name="C1BloodWall" type="MeshInstance3D" parent="Corridor1"]
+position = Vector3(-1.88, 1.2, -17.0)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="C1Candle" type="MeshInstance3D" parent="Corridor1"]
+position = Vector3(1.6, 0.12, -13.0)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="C1CandleLight" type="OmniLight3D" parent="Corridor1"]
+position = Vector3(1.6, 0.38, -13.0)
+light_color = Color(1.0, 0.55, 0.1, 1)
+light_energy = 0.7
+omni_range = 2.8
+
+[node name="Ghost1" parent="Corridor1" instance=ExtResource("10_ghost")]
+position = Vector3(0, 0, -19.5)
+
+[node name="Ghost1Trigger" type="Area3D" parent="Corridor1"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_trigger")
+ghost_path = NodePath("../Ghost1")
+
+[node name="TrigShape" type="CollisionShape3D" parent="Corridor1/Ghost1Trigger"]
+position = Vector3(0, 1.0, -13.5)
+shape = SubResource("trig_sphere")
+
+[node name="Room2" type="Node3D" parent="."]
+
+[node name="R2RedLight" type="OmniLight3D" parent="Room2"]
+position = Vector3(0, 3.5, -28)
+light_color = Color(0.85, 0.12, 0.08, 1)
+light_energy = 1.6
+omni_range = 10.0
+shadow_enabled = true
+
+[node name="R2CornerLight" type="OmniLight3D" parent="Room2"]
+groups = ["flickerable"]
+position = Vector3(-6, 3.2, -34)
+light_color = Color(0.38, 0.32, 0.48, 1)
+light_energy = 0.8
+omni_range = 6.0
+
+[node name="Floor" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/Floor"]
+position = Vector3(0, -0.1, -28)
+mesh = SubResource("floor16")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Room2/Floor"]
+position = Vector3(0, -0.1, -28)
+shape = SubResource("floor16_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/Ceiling"]
+position = Vector3(0, 4.1, -28)
+mesh = SubResource("floor16")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Room2/Ceiling"]
+position = Vector3(0, 4.1, -28)
+shape = SubResource("floor16_shape")
+
+[node name="WallE" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallE"]
+position = Vector3(8, 2, -28)
+mesh = SubResource("r2_ew_wall")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallE"]
+position = Vector3(8, 2, -28)
+shape = SubResource("r2_ew_wall_shape")
+
+[node name="WallW" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallW"]
+position = Vector3(-8, 2, -28)
+mesh = SubResource("r2_ew_wall")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallW"]
+position = Vector3(-8, 2, -28)
+shape = SubResource("r2_ew_wall_shape")
+
+[node name="WallSL" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallSL"]
+position = Vector3(-4.5, 2, -20)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallSL"]
+position = Vector3(-4.5, 2, -20)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallSR" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallSR"]
+position = Vector3(4.5, 2, -20)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallSR"]
+position = Vector3(4.5, 2, -20)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallSTop" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallSTop"]
+position = Vector3(0, 3.5, -20)
+mesh = SubResource("wall_top2x1")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallSTop"]
+position = Vector3(0, 3.5, -20)
+shape = SubResource("wall_top2x1_shape")
+
+[node name="WallNL" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallNL"]
+position = Vector3(-4.5, 2, -36)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallNL"]
+position = Vector3(-4.5, 2, -36)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallNR" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallNR"]
+position = Vector3(4.5, 2, -36)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallNR"]
+position = Vector3(4.5, 2, -36)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallNTop" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/WallNTop"]
+position = Vector3(0, 3.5, -36)
+mesh = SubResource("wall_top2x1")
+surface_material_override/0 = SubResource("mat_r2_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room2/WallNTop"]
+position = Vector3(0, 3.5, -36)
+shape = SubResource("wall_top2x1_shape")
+
+[node name="Door2" parent="Room2" instance=ExtResource("9_door")]
+position = Vector3(-1, 0, -35.92)
+locked = true
+group_name = "door_room2"
+
+[node name="R2CrateA" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/R2CrateA"]
+position = Vector3(-6, 0.6, -33)
+mesh = SubResource("crate_lg")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room2/R2CrateA"]
+position = Vector3(-6, 0.6, -33)
+shape = SubResource("crate_lg_shape")
+
+[node name="R2CrateB" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/R2CrateB"]
+position = Vector3(5, 0.6, -30)
+mesh = SubResource("crate_lg")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room2/R2CrateB"]
+position = Vector3(5, 0.6, -30)
+shape = SubResource("crate_lg_shape")
+
+[node name="R2CrateC" type="StaticBody3D" parent="Room2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room2/R2CrateC"]
+position = Vector3(5, 1.575, -30)
+mesh = SubResource("crate_sm")
+surface_material_override/0 = SubResource("mat_prop")
+
+[node name="S" type="CollisionShape3D" parent="Room2/R2CrateC"]
+position = Vector3(5, 1.575, -30)
+shape = SubResource("crate_sm_shape")
+
+[node name="R2Log" parent="Room2" instance=ExtResource("11_note")]
+position = Vector3(5, 1.98, -30)
+task_id = "read_log"
+note_id = "room2_log"
+label_text = "[E] Read log"
+
+[node name="BreakerBox" parent="Room2" instance=ExtResource("11_note")]
+position = Vector3(-7.8, 1.8, -25)
+task_id = "use_breaker"
+label_text = "[E] Reset breaker"
+
+[node name="R2Pills" parent="Room2" instance=ExtResource("13_pills")]
+position = Vector3(0, 0.1, -33)
+
+[node name="R2BloodWall" type="MeshInstance3D" parent="Room2"]
+position = Vector3(7.88, 1.6, -34)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R2BloodWall2" type="MeshInstance3D" parent="Room2"]
+position = Vector3(-1.0, 1.0, -36.0)
+rotation_degrees = Vector3(0, 0, 25)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R2BloodPool" type="MeshInstance3D" parent="Room2"]
+position = Vector3(2.5, 0.005, -26.0)
+mesh = SubResource("blood_pool")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R2Candle1" type="MeshInstance3D" parent="Room2"]
+position = Vector3(-3.5, 0.12, -29.5)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R2CandleLight1" type="OmniLight3D" parent="Room2"]
+position = Vector3(-3.5, 0.4, -29.5)
+light_color = Color(1.0, 0.5, 0.08, 1)
+light_energy = 0.85
+omni_range = 3.2
+
+[node name="R2Debris1" type="MeshInstance3D" parent="Room2"]
+position = Vector3(3.0, 0.06, -35.0)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="R2Debris2" type="MeshInstance3D" parent="Room2"]
+position = Vector3(-5.5, 0.06, -22.0)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="Corridor2" type="Node3D" parent="."]
+
+[node name="C2Light" type="OmniLight3D" parent="Corridor2"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, -41)
+light_color = Color(0.35, 0.28, 0.45, 1)
+light_energy = 0.7
+omni_range = 6.0
+
+[node name="Floor" type="StaticBody3D" parent="Corridor2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor2/Floor"]
+position = Vector3(0, -0.1, -41)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Corridor2/Floor"]
+position = Vector3(0, -0.1, -41)
+shape = SubResource("corr_floor_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Corridor2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor2/Ceiling"]
+position = Vector3(0, 4.1, -41)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Corridor2/Ceiling"]
+position = Vector3(0, 4.1, -41)
+shape = SubResource("corr_floor_shape")
+
+[node name="WallL" type="StaticBody3D" parent="Corridor2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor2/WallL"]
+position = Vector3(-2, 2, -41)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor2/WallL"]
+position = Vector3(-2, 2, -41)
+shape = SubResource("corr_wall_shape")
+
+[node name="WallR" type="StaticBody3D" parent="Corridor2"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor2/WallR"]
+position = Vector3(2, 2, -41)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor2/WallR"]
+position = Vector3(2, 2, -41)
+shape = SubResource("corr_wall_shape")
+
+[node name="Room3" type="Node3D" parent="."]
+
+[node name="R3Light" type="OmniLight3D" parent="Room3"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, -51)
+light_color = Color(0.7, 0.08, 0.05, 1)
+light_energy = 1.2
+omni_range = 8.0
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/Floor"]
+position = Vector3(0, -0.1, -51)
+mesh = SubResource("floor10")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Room3/Floor"]
+position = Vector3(0, -0.1, -51)
+shape = SubResource("floor10_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/Ceiling"]
+position = Vector3(0, 4.1, -51)
+mesh = SubResource("floor10")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Room3/Ceiling"]
+position = Vector3(0, 4.1, -51)
+shape = SubResource("floor10_shape")
+
+[node name="WallNL" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/WallNL"]
+position = Vector3(-3.5, 2, -56)
+mesh = SubResource("r3_s_fill")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room3/WallNL"]
+position = Vector3(-3.5, 2, -56)
+shape = SubResource("r3_s_fill_shape")
+
+[node name="WallNR" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/WallNR"]
+position = Vector3(3.5, 2, -56)
+mesh = SubResource("r3_s_fill")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room3/WallNR"]
+position = Vector3(3.5, 2, -56)
+shape = SubResource("r3_s_fill_shape")
+
+[node name="WallNTop" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/WallNTop"]
+position = Vector3(0, 3.5, -56)
+mesh = SubResource("wall_top2x1")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room3/WallNTop"]
+position = Vector3(0, 3.5, -56)
+shape = SubResource("wall_top2x1_shape")
+
+[node name="WallE" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/WallE"]
+position = Vector3(5, 2, -51)
+mesh = SubResource("r3_ew_wall")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room3/WallE"]
+position = Vector3(5, 2, -51)
+shape = SubResource("r3_ew_wall_shape")
+
+[node name="WallW" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/WallW"]
+position = Vector3(-5, 2, -51)
+mesh = SubResource("r3_ew_wall")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room3/WallW"]
+position = Vector3(-5, 2, -51)
+shape = SubResource("r3_ew_wall_shape")
+
+[node name="WallSL" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/WallSL"]
+position = Vector3(-3.5, 2, -46)
+mesh = SubResource("r3_s_fill")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room3/WallSL"]
+position = Vector3(-3.5, 2, -46)
+shape = SubResource("r3_s_fill_shape")
+
+[node name="WallSR" type="StaticBody3D" parent="Room3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room3/WallSR"]
+position = Vector3(3.5, 2, -46)
+mesh = SubResource("r3_s_fill")
+surface_material_override/0 = SubResource("mat_r3_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room3/WallSR"]
+position = Vector3(3.5, 2, -46)
+shape = SubResource("r3_s_fill_shape")
+
+[node name="R3BloodWall" type="MeshInstance3D" parent="Room3"]
+position = Vector3(4.88, 1.8, -50)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R3BloodPool" type="MeshInstance3D" parent="Room3"]
+position = Vector3(-1.5, 0.005, -53.5)
+mesh = SubResource("blood_pool")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R3Candle1" type="MeshInstance3D" parent="Room3"]
+position = Vector3(2.5, 0.12, -49.5)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R3CandleLight1" type="OmniLight3D" parent="Room3"]
+position = Vector3(2.5, 0.38, -49.5)
+light_color = Color(0.9, 0.45, 0.08, 1)
+light_energy = 0.75
+omni_range = 3.0
+
+[node name="R3Candle2" type="MeshInstance3D" parent="Room3"]
+position = Vector3(-2.5, 0.12, -53.0)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R3CandleLight2" type="OmniLight3D" parent="Room3"]
+position = Vector3(-2.5, 0.38, -53.0)
+light_color = Color(0.85, 0.40, 0.06, 1)
+light_energy = 0.65
+omni_range = 2.5
+
+[node name="R3Debris" type="MeshInstance3D" parent="Room3"]
+position = Vector3(3.5, 0.06, -47.5)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="Ghost2" parent="Room3" instance=ExtResource("10_ghost")]
+position = Vector3(0, 0, -54)
+
+[node name="Ghost2Trigger" type="Area3D" parent="Room3"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_trigger")
+ghost_path = NodePath("../Ghost2")
+
+[node name="TrigShape" type="CollisionShape3D" parent="Room3/Ghost2Trigger"]
+position = Vector3(0, 1.0, -48)
+shape = SubResource("trig_sphere")
+
+[node name="R3FinalNote" parent="Room3" instance=ExtResource("11_note")]
+position = Vector3(0, 0.06, -52)
+task_id = "read_room3_note"
+note_id = "room3_final"
+label_text = "[E] Read"
+
+[node name="R3Pills" parent="Room3" instance=ExtResource("13_pills")]
+position = Vector3(-3.5, 0.1, -50)
+
+[node name="Door3" parent="Room3" instance=ExtResource("9_door")]
+position = Vector3(-1, 0, -55.92)
+locked = true
+group_name = "door_room3"
+
+[node name="Corridor3" type="Node3D" parent="."]
+
+[node name="C3Light" type="OmniLight3D" parent="Corridor3"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, -61)
+light_color = Color(0.30, 0.28, 0.38, 1)
+light_energy = 0.6
+omni_range = 6.0
+
+[node name="Floor" type="StaticBody3D" parent="Corridor3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor3/Floor"]
+position = Vector3(0, -0.1, -61)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Corridor3/Floor"]
+position = Vector3(0, -0.1, -61)
+shape = SubResource("corr_floor_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Corridor3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor3/Ceiling"]
+position = Vector3(0, 4.1, -61)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Corridor3/Ceiling"]
+position = Vector3(0, 4.1, -61)
+shape = SubResource("corr_floor_shape")
+
+[node name="WallL" type="StaticBody3D" parent="Corridor3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor3/WallL"]
+position = Vector3(-2, 2, -61)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor3/WallL"]
+position = Vector3(-2, 2, -61)
+shape = SubResource("corr_wall_shape")
+
+[node name="WallR" type="StaticBody3D" parent="Corridor3"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor3/WallR"]
+position = Vector3(2, 2, -61)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor3/WallR"]
+position = Vector3(2, 2, -61)
+shape = SubResource("corr_wall_shape")
+
+[node name="C3Blood" type="MeshInstance3D" parent="Corridor3"]
+position = Vector3(1.88, 1.4, -58)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="C3Candle" type="MeshInstance3D" parent="Corridor3"]
+position = Vector3(-1.6, 0.12, -63.5)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="C3CandleLight" type="OmniLight3D" parent="Corridor3"]
+position = Vector3(-1.6, 0.38, -63.5)
+light_color = Color(0.85, 0.42, 0.06, 1)
+light_energy = 0.6
+omni_range = 2.5
+
+[node name="Room4" type="Node3D" parent="."]
+
+[node name="R4Light" type="OmniLight3D" parent="Room4"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, -74)
+light_color = Color(0.35, 0.48, 0.30, 1)
+light_energy = 1.1
+omni_range = 10.0
+shadow_enabled = true
+
+[node name="R4CornerLight" type="OmniLight3D" parent="Room4"]
+groups = ["flickerable"]
+position = Vector3(6, 3.2, -68)
+light_color = Color(0.28, 0.38, 0.25, 1)
+light_energy = 0.7
+omni_range = 6.0
+
+[node name="Floor" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/Floor"]
+position = Vector3(0, -0.1, -74)
+mesh = SubResource("floor16")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Room4/Floor"]
+position = Vector3(0, -0.1, -74)
+shape = SubResource("floor16_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/Ceiling"]
+position = Vector3(0, 4.1, -74)
+mesh = SubResource("floor16")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Room4/Ceiling"]
+position = Vector3(0, 4.1, -74)
+shape = SubResource("floor16_shape")
+
+[node name="WallE" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallE"]
+position = Vector3(8, 2, -74)
+mesh = SubResource("r2_ew_wall")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallE"]
+position = Vector3(8, 2, -74)
+shape = SubResource("r2_ew_wall_shape")
+
+[node name="WallW" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallW"]
+position = Vector3(-8, 2, -74)
+mesh = SubResource("r2_ew_wall")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallW"]
+position = Vector3(-8, 2, -74)
+shape = SubResource("r2_ew_wall_shape")
+
+[node name="WallSL" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallSL"]
+position = Vector3(-4.5, 2, -66)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallSL"]
+position = Vector3(-4.5, 2, -66)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallSR" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallSR"]
+position = Vector3(4.5, 2, -66)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallSR"]
+position = Vector3(4.5, 2, -66)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallSTop" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallSTop"]
+position = Vector3(0, 3.5, -66)
+mesh = SubResource("wall_top2x1")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallSTop"]
+position = Vector3(0, 3.5, -66)
+shape = SubResource("wall_top2x1_shape")
+
+[node name="WallNL" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallNL"]
+position = Vector3(-4.5, 2, -82)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallNL"]
+position = Vector3(-4.5, 2, -82)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallNR" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallNR"]
+position = Vector3(4.5, 2, -82)
+mesh = SubResource("r2_s_side")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallNR"]
+position = Vector3(4.5, 2, -82)
+shape = SubResource("r2_s_side_shape")
+
+[node name="WallNTop" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/WallNTop"]
+position = Vector3(0, 3.5, -82)
+mesh = SubResource("wall_top2x1")
+surface_material_override/0 = SubResource("mat_r4_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room4/WallNTop"]
+position = Vector3(0, 3.5, -82)
+shape = SubResource("wall_top2x1_shape")
+
+[node name="ShelfA" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/ShelfA"]
+position = Vector3(-7, 0.8, -72)
+mesh = SubResource("shelf_mesh")
+surface_material_override/0 = SubResource("mat_shelf")
+
+[node name="S" type="CollisionShape3D" parent="Room4/ShelfA"]
+position = Vector3(-7, 0.8, -72)
+shape = SubResource("shelf_shape")
+
+[node name="ShelfB" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/ShelfB"]
+position = Vector3(-7, 0.8, -76)
+mesh = SubResource("shelf_mesh")
+surface_material_override/0 = SubResource("mat_shelf")
+
+[node name="S" type="CollisionShape3D" parent="Room4/ShelfB"]
+position = Vector3(-7, 0.8, -76)
+shape = SubResource("shelf_shape")
+
+[node name="ShelfC" type="StaticBody3D" parent="Room4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room4/ShelfC"]
+position = Vector3(7, 0.8, -78)
+mesh = SubResource("shelf_mesh")
+surface_material_override/0 = SubResource("mat_shelf")
+
+[node name="S" type="CollisionShape3D" parent="Room4/ShelfC"]
+position = Vector3(7, 0.8, -78)
+shape = SubResource("shelf_shape")
+
+[node name="R4BloodWall" type="MeshInstance3D" parent="Room4"]
+position = Vector3(7.88, 1.6, -71)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R4BloodPool" type="MeshInstance3D" parent="Room4"]
+position = Vector3(-2.0, 0.005, -80.0)
+mesh = SubResource("blood_pool")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R4Candle1" type="MeshInstance3D" parent="Room4"]
+position = Vector3(-5.5, 0.12, -70.5)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R4CandleLight1" type="OmniLight3D" parent="Room4"]
+position = Vector3(-5.5, 0.38, -70.5)
+light_color = Color(0.8, 0.65, 0.2, 1)
+light_energy = 0.9
+omni_range = 3.2
+
+[node name="R4Candle2" type="MeshInstance3D" parent="Room4"]
+position = Vector3(5.5, 0.12, -77.0)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R4CandleLight2" type="OmniLight3D" parent="Room4"]
+position = Vector3(5.5, 0.38, -77.0)
+light_color = Color(0.75, 0.60, 0.18, 1)
+light_energy = 0.85
+omni_range = 3.0
+
+[node name="R4Debris1" type="MeshInstance3D" parent="Room4"]
+position = Vector3(2.5, 0.06, -69.0)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="R4Debris2" type="MeshInstance3D" parent="Room4"]
+position = Vector3(-3.5, 0.06, -80.5)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="R4Archive" parent="Room4" instance=ExtResource("11_note")]
+position = Vector3(-6.8, 1.68, -72)
+task_id = "read_archive"
+note_id = "room4_archive"
+label_text = "[E] Read archive"
+
+[node name="R4Compass" parent="Room4" instance=ExtResource("12_key")]
+position = Vector3(6.8, 1.68, -78)
+task_id = "take_compass"
+label_text = "[E] Take compass"
+
+[node name="R4Salt" parent="Room4" instance=ExtResource("14_salt")]
+position = Vector3(0, 0.1, -71)
+
+[node name="Ghost3" parent="Room4" instance=ExtResource("10_ghost")]
+position = Vector3(0, 0, -79)
+
+[node name="Ghost3Trigger" type="Area3D" parent="Room4"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_trigger")
+ghost_path = NodePath("../Ghost3")
+
+[node name="G3TrigShape" type="CollisionShape3D" parent="Room4/Ghost3Trigger"]
+position = Vector3(0, 1.0, -70)
+shape = SubResource("trig_sphere")
+
+[node name="Door4" parent="Room4" instance=ExtResource("9_door")]
+position = Vector3(-1, 0, -81.92)
+locked = true
+group_name = "door_room4"
+
+[node name="C4Blood" type="MeshInstance3D" parent="Corridor4"]
+position = Vector3(-1.88, 1.0, -84)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="C4Blood2" type="MeshInstance3D" parent="Corridor4"]
+position = Vector3(1.88, 0.8, -89)
+rotation_degrees = Vector3(0, 0, -20)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="Corridor4" type="Node3D" parent="."]
+
+[node name="C4Light" type="OmniLight3D" parent="Corridor4"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, -87)
+light_color = Color(0.28, 0.12, 0.12, 1)
+light_energy = 0.5
+omni_range = 5.5
+
+[node name="Floor" type="StaticBody3D" parent="Corridor4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor4/Floor"]
+position = Vector3(0, -0.1, -87)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Corridor4/Floor"]
+position = Vector3(0, -0.1, -87)
+shape = SubResource("corr_floor_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Corridor4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor4/Ceiling"]
+position = Vector3(0, 4.1, -87)
+mesh = SubResource("corr_floor")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Corridor4/Ceiling"]
+position = Vector3(0, 4.1, -87)
+shape = SubResource("corr_floor_shape")
+
+[node name="WallL" type="StaticBody3D" parent="Corridor4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor4/WallL"]
+position = Vector3(-2, 2, -87)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor4/WallL"]
+position = Vector3(-2, 2, -87)
+shape = SubResource("corr_wall_shape")
+
+[node name="WallR" type="StaticBody3D" parent="Corridor4"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Corridor4/WallR"]
+position = Vector3(2, 2, -87)
+mesh = SubResource("corr_wall")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Corridor4/WallR"]
+position = Vector3(2, 2, -87)
+shape = SubResource("corr_wall_shape")
+
+[node name="Room5" type="Node3D" parent="."]
+
+[node name="R5Light" type="OmniLight3D" parent="Room5"]
+groups = ["flickerable"]
+position = Vector3(0, 3.5, -98)
+light_color = Color(0.65, 0.05, 0.04, 1)
+light_energy = 0.9
+omni_range = 8.0
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/Floor"]
+position = Vector3(0, -0.1, -98)
+mesh = SubResource("floor12")
+surface_material_override/0 = SubResource("mat_floor")
+
+[node name="S" type="CollisionShape3D" parent="Room5/Floor"]
+position = Vector3(0, -0.1, -98)
+shape = SubResource("floor12_shape")
+
+[node name="Ceiling" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/Ceiling"]
+position = Vector3(0, 4.1, -98)
+mesh = SubResource("floor12")
+surface_material_override/0 = SubResource("mat_ceiling")
+
+[node name="S" type="CollisionShape3D" parent="Room5/Ceiling"]
+position = Vector3(0, 4.1, -98)
+shape = SubResource("floor12_shape")
+
+[node name="WallN" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/WallN"]
+position = Vector3(0, 2, -104)
+mesh = SubResource("r5_ns_wall")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room5/WallN"]
+position = Vector3(0, 2, -104)
+shape = SubResource("r5_ns_wall_shape")
+
+[node name="WallE" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/WallE"]
+position = Vector3(6, 2, -98)
+mesh = SubResource("r5_ew_wall")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room5/WallE"]
+position = Vector3(6, 2, -98)
+shape = SubResource("r5_ew_wall_shape")
+
+[node name="WallW" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/WallW"]
+position = Vector3(-6, 2, -98)
+mesh = SubResource("r5_ew_wall")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room5/WallW"]
+position = Vector3(-6, 2, -98)
+shape = SubResource("r5_ew_wall_shape")
+
+[node name="WallSL" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/WallSL"]
+position = Vector3(-4, 2, -92)
+mesh = SubResource("r5_s_fill")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room5/WallSL"]
+position = Vector3(-4, 2, -92)
+shape = SubResource("r5_s_fill_shape")
+
+[node name="WallSR" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/WallSR"]
+position = Vector3(4, 2, -92)
+mesh = SubResource("r5_s_fill")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room5/WallSR"]
+position = Vector3(4, 2, -92)
+shape = SubResource("r5_s_fill_shape")
+
+[node name="WallSTop" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/WallSTop"]
+position = Vector3(0, 3.5, -92)
+mesh = SubResource("wall_top2x1")
+surface_material_override/0 = SubResource("mat_r5_wall")
+
+[node name="S" type="CollisionShape3D" parent="Room5/WallSTop"]
+position = Vector3(0, 3.5, -92)
+shape = SubResource("wall_top2x1_shape")
+
+[node name="Altar" type="StaticBody3D" parent="Room5"]
+collision_layer = 1
+
+[node name="M" type="MeshInstance3D" parent="Room5/Altar"]
+position = Vector3(0, 0.45, -101)
+mesh = SubResource("altar_mesh")
+surface_material_override/0 = SubResource("mat_altar")
+
+[node name="S" type="CollisionShape3D" parent="Room5/Altar"]
+position = Vector3(0, 0.45, -101)
+shape = SubResource("altar_shape")
+
+[node name="R5BloodWall1" type="MeshInstance3D" parent="Room5"]
+position = Vector3(5.88, 1.5, -97)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R5BloodWall2" type="MeshInstance3D" parent="Room5"]
+position = Vector3(-5.88, 1.5, -100)
+mesh = SubResource("blood_smear")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R5BloodPool" type="MeshInstance3D" parent="Room5"]
+position = Vector3(2.5, 0.005, -102.0)
+mesh = SubResource("blood_pool")
+surface_material_override/0 = SubResource("mat_blood")
+
+[node name="R5Candle1" type="MeshInstance3D" parent="Room5"]
+position = Vector3(-2.5, 0.12, -97.5)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R5CandleLight1" type="OmniLight3D" parent="Room5"]
+position = Vector3(-2.5, 0.38, -97.5)
+light_color = Color(0.8, 0.3, 0.1, 1)
+light_energy = 0.7
+omni_range = 2.8
+
+[node name="R5Candle2" type="MeshInstance3D" parent="Room5"]
+position = Vector3(2.5, 0.12, -102.5)
+mesh = SubResource("candle_mesh")
+surface_material_override/0 = SubResource("mat_candle")
+
+[node name="R5CandleLight2" type="OmniLight3D" parent="Room5"]
+position = Vector3(2.5, 0.38, -102.5)
+light_color = Color(0.75, 0.25, 0.08, 1)
+light_energy = 0.65
+omni_range = 2.5
+
+[node name="R5Debris" type="MeshInstance3D" parent="Room5"]
+position = Vector3(-4.0, 0.06, -95.0)
+mesh = SubResource("debris_a")
+surface_material_override/0 = SubResource("mat_debris")
+
+[node name="R5TruthNote" parent="Room5" instance=ExtResource("11_note")]
+position = Vector3(0, 1.02, -101)
+task_id = ""
+note_id = "room5_truth"
+label_text = "[E] Read"
+
+[node name="R5Salt" parent="Room5" instance=ExtResource("14_salt")]
+position = Vector3(-0.8, 1.0, -101)
+
+[node name="R5Pills" parent="Room5" instance=ExtResource("13_pills")]
+position = Vector3(3.5, 0.1, -95)
+
+[node name="Ghost4" parent="Room5" instance=ExtResource("10_ghost")]
+position = Vector3(0, 0, -102)
+
+[node name="Ghost4Trigger" type="Area3D" parent="Room5"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("4_trigger")
+ghost_path = NodePath("../Ghost4")
+
+[node name="G4TrigShape" type="CollisionShape3D" parent="Room5/Ghost4Trigger"]
+position = Vector3(0, 1.0, -95)
+shape = SubResource("trig_sphere")
+
+[node name="ExitTrigger" type="Area3D" parent="Room5"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("15_ending")
+
+[node name="ExitShape" type="CollisionShape3D" parent="Room5/ExitTrigger"]
+position = Vector3(0, 2, -103)
+shape = SubResource("ending_box")
+
+[node name="Player" parent="." instance=ExtResource("6_player")]
+position = Vector3(0, 1, 4)
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]

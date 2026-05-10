@@ -1,0 +1,20 @@
+# Godot 4 generated files
+.godot/
+*.uid
+
+# Export presets (contains personal paths)
+export_presets.cfg
+
+# macOS
+.DS_Store
+
+# Build outputs
+builds/
+*.zip
+*.exe
+*.app
+*.x86_64
+*.web.zip
+
+# Editor logs
+logs/

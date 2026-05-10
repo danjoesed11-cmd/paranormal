@@ -1,0 +1,41 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/entities/Door.gd" id="1_door"]
+
+[sub_resource type="BoxMesh" id="1_mesh"]
+size = Vector3(2.0, 3.0, 0.12)
+
+[sub_resource type="BoxShape3D" id="2_shape"]
+size = Vector3(2.0, 3.0, 0.12)
+
+[sub_resource type="SphereShape3D" id="3_prox"]
+radius = 2.8
+
+[node name="Door" type="AnimatableBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_door")
+
+[node name="DoorMesh" type="MeshInstance3D" parent="."]
+position = Vector3(1.0, 1.5, 0.0)
+mesh = SubResource("1_mesh")
+
+[node name="DoorCollision" type="CollisionShape3D" parent="."]
+position = Vector3(1.0, 1.5, 0.0)
+shape = SubResource("2_shape")
+
+[node name="ProximityArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="ProximityShape" type="CollisionShape3D" parent="ProximityArea"]
+position = Vector3(1.0, 1.5, 0.0)
+shape = SubResource("3_prox")
+
+[node name="HintLabel" type="Label3D" parent="."]
+position = Vector3(1.0, 3.4, 0.15)
+text = "[E]  Open / Close"
+font_size = 28
+modulate = Color(0.9, 0.85, 1.0, 1.0)
+billboard = 1
+no_depth_test = true
